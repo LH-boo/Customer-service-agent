@@ -8,7 +8,9 @@
     sessionId: "",
     sending: false,
     tickets: [],
-    ticketCache: new Map(),
+    listRequest: 0,
+    detailRequest: 0,
+    chatRequest: 0,
     activeTicket: null,
   };
 
@@ -66,8 +68,9 @@
   async function api(path, options = {}) {
     const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
     if (state.token) headers.Authorization = `Bearer ${state.token}`;
+    const patient = state.patient;
     const resp = await fetch(path, { ...options, headers });
-    if (resp.status === 401) {
+    if (resp.status === 401 && patient && patient === state.patient) {
       logout(false);
       throw new Error("登录已失效，请重新登录");
     }
@@ -143,8 +146,18 @@
     state.patient = null;
     localStorage.removeItem(TOKEN_KEY);
     state.tickets = [];
-    state.ticketCache.clear();
-    state.activeTicket = null;
+    state.listRequest++;
+    state.chatRequest++;
+    state.sending = false;
+    $("#sendBtn").disabled = $("#chatInput").disabled = false;
+    $("#chatInput").value = "";
+    $("#loginForm").reset();
+    $("#query").value = $("#status").value = "";
+    $("#ticketBadge").classList.add("hidden");
+    closeDetail();
+    renderTickets();
+    resetChat();
+    switchView("chat");
     showLogin();
     if (showTip) toast("已退出登录");
   }
@@ -154,7 +167,7 @@
     $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
     $("#chatView").classList.toggle("active", view === "chat");
     $("#ticketView").classList.toggle("active", view === "tickets");
-    if (view === "tickets") loadTickets();
+    if (view === "tickets") return loadTickets();
   }
 
   /* ---------------- 聊天 ---------------- */
@@ -264,6 +277,7 @@
   async function sendMessage(text) {
     if (!text || state.sending) return;
     const input = $("#chatInput");
+    const request = ++state.chatRequest;
     state.sending = true;
     $("#sendBtn").disabled = true;
     input.disabled = true;
@@ -275,29 +289,34 @@
         method: "POST",
         body: JSON.stringify({ message: text, session_id: state.sessionId }),
       });
+      if (request !== state.chatRequest) return;
+      input.value = "";
       state.sessionId = data.session_id || state.sessionId;
       localStorage.setItem(`h_session_${state.patient.patient_no}`, state.sessionId);
       removeTyping();
       appendAssistantMessage(data);
       if (data.ticket_id) loadTickets();
     } catch (err) {
+      if (request !== state.chatRequest) return;
       removeTyping();
       appendAssistantMessage({ answer: `抱歉，${err.message}`, trace: [] });
     } finally {
-      state.sending = false;
+      if (request === state.chatRequest) {
+        state.sending = false;
       $("#sendBtn").disabled = false;
       input.disabled = false;
-      input.value = "";
       autoResize(input);
       input.focus();
+      }
     }
   }
 
   async function restoreHistory() {
     if (!state.patient) return;
     try {
+      const request = state.chatRequest;
       const rows = await api(`/api/chat/history?session_id=${encodeURIComponent(state.sessionId)}`);
-      if (!Array.isArray(rows) || !rows.length) return;
+      if (request !== state.chatRequest || !Array.isArray(rows) || !rows.length) return;
       $("#messages").innerHTML = "";
       rows.forEach((row) => {
         if (row.role === "user") {
@@ -319,9 +338,11 @@
 
   /* ---------------- 工单 ---------------- */
   async function loadTickets() {
+    const request = ++state.listRequest;
     if (!state.patient) return;
     try {
       const list = await api("/api/tickets");
+      if (request !== state.listRequest) return;
       state.tickets = Array.isArray(list) ? list : [];
       renderTickets();
       const badge = $("#ticketBadge");
@@ -330,22 +351,37 @@
       if (state.activeTicket) {
         const still = state.tickets.find((t) => t.ticket_no === state.activeTicket);
         if (!still) closeDetail();
+        else return loadDetail(state.activeTicket);
       }
+      return true;
     } catch (err) {
+      if (request !== state.listRequest) return;
       $("#ticketList").innerHTML = `<div class="empty-state">${escapeHtml(err.message)}</div>`;
     }
   }
 
   function renderTickets() {
     const box = $("#ticketList");
+    const query = $("#query").value.trim().toLowerCase();
+    const status = $("#status").value;
+    const matches = state.tickets.filter(t =>
+      (!status || t.status === status) &&
+      [t.ticket_no, t.title, t.department, t.category].some(v => String(v ?? "").toLowerCase().includes(query))
+    );
+    $("#count").textContent = matches.length + " / " + state.tickets.length;
+    if (state.activeTicket && !matches.some(t => t.ticket_no === state.activeTicket)) closeDetail();
     if (!state.tickets.length) {
       box.innerHTML = `<div class="empty-state">暂无工单。您可以在对话框中提交投诉建议，系统会自动创建工单。</div>`;
       return;
     }
-    box.innerHTML = state.tickets
+    if (!matches.length) {
+      box.innerHTML = '<div class="empty-state">没有符合条件的工单</div>';
+      return;
+    }
+    box.innerHTML = matches
       .map((t) => {
         const status = STATUS_TEXT[t.status] || t.status;
-        return `<div class="ticket-card ${state.activeTicket === t.ticket_no ? "active" : ""}" data-ticket="${escapeHtml(t.ticket_no)}">
+        return `<button class="ticket-card ${state.activeTicket === t.ticket_no ? "active" : ""}" data-ticket="${escapeHtml(t.ticket_no)}">
           <div class="ticket-card-top">
             <span class="ticket-no">${escapeHtml(t.ticket_no)}</span>
             <span class="badge ${escapeHtml(t.status)}">${escapeHtml(status)}</span>
@@ -356,28 +392,38 @@
             <span>${escapeHtml(t.department)}</span>
             <span>更新于 ${formatTime(t.updated_at)}</span>
           </div>
-        </div>`;
+        </button>`;
       })
       .join("");
   }
 
   async function openTicket(ticketNo) {
-    switchView("tickets");
-    state.activeTicket = ticketNo;
-    renderTickets();
-    const box = $("#ticketDetail");
-    let detail = state.ticketCache.get(ticketNo);
-    if (!detail) {
-      box.innerHTML = `<div class="empty-state">加载中…</div>`;
-      try {
-        detail = await api(`/api/tickets/${encodeURIComponent(ticketNo)}`);
-        state.ticketCache.set(ticketNo, detail);
-      } catch (err) {
-        box.innerHTML = `<div class="empty-state">${escapeHtml(err.message)}</div>`;
-        return;
-      }
+    const fromChat = !$("#ticketView").classList.contains("active");
+    if (fromChat) {
+      $("#query").value = $("#status").value = "";
+      switchView("tickets");
     }
-    renderDetail(detail);
+    state.activeTicket = ticketNo;
+    if (!fromChat) {
+      renderTickets();
+      await loadDetail(ticketNo);
+    }
+    if (state.activeTicket === ticketNo && matchMedia("(max-width: 900px)").matches)
+      $("#ticketDetail").scrollIntoView({ block: "start" });
+  }
+
+  async function loadDetail(ticketNo) {
+    const request = ++state.detailRequest;
+    const box = $("#ticketDetail");
+    box.textContent = "加载中…";
+    try {
+      const detail = await api(`/api/tickets/${encodeURIComponent(ticketNo)}`);
+      if (request !== state.detailRequest) return;
+      renderDetail(detail);
+      return true;
+    } catch (err) {
+      if (request === state.detailRequest) box.textContent = err.message;
+    }
   }
 
   function renderDetail(t) {
@@ -417,12 +463,17 @@
   }
 
   function closeDetail() {
+    state.detailRequest++;
     state.activeTicket = null;
-    $("#ticketDetail").innerHTML = `<div class="empty-state">选择左侧工单查看详情</div>`;
+    $("#ticketDetail").innerHTML = `<div class="empty-state">选择工单查看详情</div>`;
   }
 
   /* ---------------- 事件绑定 ---------------- */
   function bindEvents() {
+    for (const [value, label] of Object.entries(STATUS_TEXT))
+      $("#status").add(new Option(label, value));
+    $("#query").addEventListener("input", renderTickets);
+    $("#status").addEventListener("change", renderTickets);
     $("#loginForm").addEventListener("submit", doLogin);
     $("#logoutBtn").addEventListener("click", () => logout(true));
 
@@ -460,13 +511,13 @@
     });
 
     $("#refreshTickets").addEventListener("click", async () => {
-      state.ticketCache.clear();
-      await loadTickets();
-      toast("工单已刷新");
+      if (await loadTickets()) toast("工单已刷新");
     });
 
     $("#newChatBtn").addEventListener("click", () => {
       if (!state.patient) return;
+      if (state.sending) return toast("请等待本轮回复完成");
+      state.chatRequest++;
       state.sessionId = newSessionId();
       localStorage.setItem(`h_session_${state.patient.patient_no}`, state.sessionId);
       $("#messages").innerHTML = greetingNode();

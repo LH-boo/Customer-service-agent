@@ -4,7 +4,7 @@
 
   const params = new URLSearchParams(location.search);
   const isDemo = /(^|\.)github\.io$/i.test(location.hostname) || params.has("demo");
-  if (!isDemo) return;
+  if (!isDemo && location.protocol !== "file:") return;
 
   const realFetch = window.fetch.bind(window);
 
@@ -525,6 +525,21 @@ ${rows}
 
   /* 页面加载后提示当前为静态演示 */
   document.addEventListener("DOMContentLoaded", () => {
+    const accounts = document.querySelector("#demoAccounts");
+    accounts.hidden = false;
+    accounts.textContent = "选择演示账号直接登录，请勿输入真实个人信息";
+    for (const patient of Object.values(PATIENTS)) {
+      const button = document.createElement("button");
+      button.className = "ghost-btn";
+      button.textContent = patient.name + " · " + patient.patient_no;
+      button.onclick = () => {
+        if (document.querySelector("#loginBtn").disabled) return;
+        document.querySelector("#patientNo").value = patient.patient_no;
+        document.querySelector("#phone").value = patient.phone;
+        document.querySelector("#loginForm").requestSubmit();
+      };
+      accounts.appendChild(button);
+    }
     const badge = document.createElement("div");
     badge.textContent = "静态演示模式 · 数据保存在本地浏览器";
     badge.style.cssText =

@@ -27,11 +27,7 @@
         <div class="login-error" id="loginError"></div>
         <button type="submit" class="btn-primary" id="loginBtn">登录并开始咨询</button>
       </form>
-      <div class="demo-hint">
-        <span>演示账号</span>
-        <code>P2026001 / 13800000001</code>
-        <code>P2026002 / 13800000002</code>
-      </div>
+      <div class="demo-hint" id="demoAccounts" hidden></div>
     </div>
     <p class="login-foot">本系统仅提供就医指引与服务受理，不提供诊断、处方或治疗方案。急危重症请立即拨打 120。</p>
   </div>
@@ -122,6 +118,11 @@
           </div>
           <button class="ghost-btn" id="refreshTickets">刷新</button>
         </header>
+        <div class="filters">
+          <input type="search" id="query" aria-label="搜索工单" placeholder="搜索工单号、标题、部门或类别">
+          <select id="status" aria-label="工单状态"><option value="">全部状态</option></select>
+          <output id="count" aria-live="polite"></output>
+        </div>
         <div class="ticket-layout">
           <div class="ticket-list" id="ticketList">
             <div class="empty-state">加载中…</div>
@@ -134,7 +135,7 @@
     </main>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status"></div>
   <script src="demo-api.js"></script>
   <script src="app.js"></script>
 </body>

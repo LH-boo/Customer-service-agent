@@ -529,3 +529,17 @@ ul { padding-left: 18px; }
   .chat-header p { display: none; }
   .quick-row button { font-size: 12px; padding: 5px 11px; }
 }
+.demo-hint[hidden] { display: none; }
+.login-layer { overflow-y: auto; justify-content: safe center; }
+.filters { display: flex; align-items: center; gap: 8px; padding: 12px clamp(12px, 2vw, 28px) 0; }
+.filters input, .filters select {
+  min-width: 0; font: inherit; font-size: 14px; padding: 9px;
+  background: white; color: var(--ink); border: 1px solid #cddfdd; border-radius: 9px;
+}
+.filters input { flex: 1; max-width: 420px; }
+.filters output { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.ticket-card { text-align: left; font: inherit; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .ticket-layout { grid-template-rows: auto 1fr; }
+  .ticket-list { max-height: 34dvh; }
+}
