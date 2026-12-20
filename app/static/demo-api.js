@@ -527,7 +527,8 @@ ${rows}
   document.addEventListener("DOMContentLoaded", () => {
     const accounts = document.querySelector("#demoAccounts");
     accounts.hidden = false;
-    accounts.textContent = "选择演示账号直接登录，请勿输入真实个人信息";
+    accounts.innerHTML = "<span>使用演示账号体验</span>";
+    document.querySelector(".login-sub").textContent = "演示数据保存在本机，请勿输入真实个人信息";
     for (const patient of Object.values(PATIENTS)) {
       const button = document.createElement("button");
       button.className = "ghost-btn";
@@ -540,12 +541,7 @@ ${rows}
       };
       accounts.appendChild(button);
     }
-    const badge = document.createElement("div");
-    badge.textContent = "静态演示模式 · 数据保存在本地浏览器";
-    badge.style.cssText =
-      "position:fixed;right:14px;bottom:12px;z-index:9999;padding:6px 10px;border-radius:999px;" +
-      "background:rgba(23,54,86,.82);color:#fff;font-size:12px;line-height:1;letter-spacing:.2px;" +
-      "box-shadow:0 6px 18px rgba(15,35,60,.18);pointer-events:none;";
-    document.body.appendChild(badge);
+    document.querySelector(".chat-header p").append(" · 本地演示");
+    document.querySelector(".page-header p").textContent = "本地演示 · 查看处理进度";
   });
 })();

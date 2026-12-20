@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>仁心医院 · 患者服务中心</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=rx2" />
 </head>
 <body>
   <!-- 登录 -->
   <div class="login-layer" id="loginLayer">
-    <div class="login-card">
+    <div class="portal">
+    <section class="campus">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 48 48" width="34" height="34"><rect x="4" y="4" width="40" height="40" rx="12" fill="currentColor" opacity="0.12"/><path d="M24 12v24M12 24h24" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
@@ -19,15 +20,21 @@
           <p>患者服务中心 · 智能客服</p>
         </div>
       </div>
+      <div class="intro"><h2>就医服务，随时问。</h2>
+        <p>查询预约与报告，了解就诊流程，跟进工单进度。</p>
+      </div>
+    </section>
+    <div class="login-card">
       <h2>欢迎回来</h2>
-      <p class="login-sub">请使用患者编号与预留手机号登录，客服仅能查询您本人授权范围内的信息。</p>
+      <p class="login-sub">请使用患者编号和预留手机号登录</p>
       <form id="loginForm" autocomplete="off">
-        <label>患者编号<input id="patientNo" name="patient_no" placeholder="如 P2026001" required /></label>
-        <label>手机号<input id="phone" name="phone" placeholder="如 13800000001" inputmode="numeric" required /></label>
+        <label>患者编号<input id="patientNo" name="patient_no" placeholder="请输入患者编号" required /></label>
+        <label>手机号<input id="phone" name="phone" placeholder="请输入预留手机号" inputmode="numeric" required /></label>
         <div class="login-error" id="loginError"></div>
         <button type="submit" class="btn-primary" id="loginBtn">登录并开始咨询</button>
       </form>
       <div class="demo-hint" id="demoAccounts" hidden></div>
+    </div>
     </div>
     <p class="login-foot">本系统仅提供就医指引与服务受理，不提供诊断、处方或治疗方案。急危重症请立即拨打 120。</p>
   </div>
@@ -75,7 +82,7 @@
         <header class="chat-header">
           <div>
             <h2>智能客服</h2>
-            <p><span class="dot"></span> 在线 · 通常即时响应</p>
+            <p><span class="dot"></span> 在线</p>
           </div>
           <button class="ghost-btn" id="newChatBtn">新会话</button>
         </header>
@@ -101,7 +108,7 @@
           <button data-q="门诊检查可以报销吗？">医保报销</button>
         </div>
         <form class="composer" id="chatForm">
-          <textarea id="chatInput" rows="1" placeholder="描述您的问题，例如：明天下午的预约怎么取消？" maxlength="2000"></textarea>
+          <textarea id="chatInput" rows="1" placeholder="请输入您的问题…" maxlength="2000"></textarea>
           <button type="submit" class="send-btn" id="sendBtn" title="发送">
             <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 12 20 4l-4 16-4-6-8-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
           </button>
@@ -128,7 +135,7 @@
             <div class="empty-state">加载中…</div>
           </div>
           <aside class="ticket-detail" id="ticketDetail">
-            <div class="empty-state">选择左侧工单查看详情</div>
+            <div class="empty-state">选择工单查看详情</div>
           </aside>
         </div>
       </section>
@@ -136,7 +143,7 @@
   </div>
 
   <div class="toast" id="toast" role="status"></div>
-  <script src="demo-api.js"></script>
-  <script src="app.js"></script>
+  <script src="demo-api.js?v=rx2"></script>
+  <script src="app.js?v=rx2"></script>
 </body>
 </html>

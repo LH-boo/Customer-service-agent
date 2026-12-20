@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 350" fill="none">
+ <defs>
+  <linearGradient id="wall" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#d4eee9"/></linearGradient>
+  <pattern id="glass" width="28" height="38" patternUnits="userSpaceOnUse"><rect width="22" height="29" rx="2" fill="#64b8b4"/><path d="M0 23L22 4V13L3 29H0" fill="#a1d9d4"/></pattern>
+  <g id="tree"><ellipse cy="-42" rx="24" ry="43" fill="currentColor"/><path d="M0 0V-62M0-27L-13-43M0-40L12-54" stroke="#206d66" stroke-width="3" stroke-linecap="round"/></g>
+ </defs>
+ <circle cx="391" cy="69" r="42" fill="#ffdb94"/>
+ <path fill="#fff" opacity=".85" d="M23 105a23 23 0 0129-20 34 34 0 0165 3 21 21 0 0128 17zm379 20a18 18 0 0122-14 25 25 0 0148-3 22 22 0 0131 17z"/>
+ <path d="M111 45q9-2 14 6 4-10 14-11m15 21q7-2 11 4 3-7 11-8" stroke="#438d88" stroke-width="3" stroke-linecap="round"/>
+ <path fill="#a8dfcf" d="M0 243Q94 116 248 228Q429 98 540 216V350H0Z"/>
+ <path fill="#68c2ac" d="M0 242Q117 210 241 283Q441 175 540 239V350H0Z"/>
+ <path fill="#b3e3c9" d="M0 301Q259 261 540 296V350H0Z"/>
+ <rect x="69" y="151" width="404" height="142" rx="6" fill="url(#wall)"/>
+ <path d="M84 159h372v107H84z" fill="url(#glass)"/>
+ <rect x="61" y="144" width="420" height="11" rx="4" fill="#308f89"/>
+ <rect x="170" y="63" width="196" height="234" rx="8" fill="#acdcd6"/>
+ <rect x="183" y="54" width="170" height="243" rx="7" fill="url(#wall)"/>
+ <path d="M261 69h14v14h14v14h-14v14h-14V97h-14V83h14Z" fill="#039585"/>
+ <path d="M196 114h136v106H196z" fill="url(#glass)"/>
+ <path fill="#fff" d="M169 229h198v68H169z"/>
+ <path fill="#176b69" d="M211 243h114v54H211z"/>
+ <path fill="#6cbfbd" d="M216 249h27v48h-27zm32 0h18v48h-18zm22 0h18v48h-18zm23 0h27v48h-27z"/>
+ <rect x="153" y="220" width="230" height="16" rx="5" fill="#118e82"/>
+ <path d="M210 297h116l113 53H97z" fill="#faf9ec"/>
+ <path d="M164 299h208m-222 8h236" stroke="#9fcac0" stroke-width="6"/>
+ <use href="#tree" x="49" y="302" color="#218f78"/><use href="#tree" transform="translate(108 312) scale(.75)" color="#53bc8c"/>
+ <use href="#tree" transform="translate(455 308) scale(1.35)" color="#248b78"/><use href="#tree" x="504" y="311" color="#54bd90"/>
+ <path fill="#379f80" d="M0 350v-32q40-49 77-4 40-25 79 36zm540 0v-35q-40-43-78 0-43-20-70 35z"/>
+</svg>
